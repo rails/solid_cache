@@ -124,7 +124,7 @@ There are five options that can be set on the engine:
 - `executor` - the [Rails executor](https://guides.rubyonrails.org/threading_and_code_execution.html#executor) used to wrap asynchronous operations, defaults to the app executor
 - `connects_to` - a custom connects to value for the abstract `SolidCache::Record` active record model. Required for sharding and/or using a separate cache database to the main app. This will overwrite any value set in `config/solid_cache.yml`
 - `size_estimate_samples` - if `max_size` is set on the cache, the number of the samples used to estimate the size.
-- `encrypted` - whether cache values should be encrypted (see [Enabling encryption](#enabling-encryption))
+- `encrypt` - whether cache values should be encrypted (see [Enabling encryption](#enabling-encryption))
 - `encryption_context_properties` - custom encryption context properties
 
 These can be set in your Rails configuration:
