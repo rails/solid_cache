@@ -65,6 +65,19 @@ class SolidCacheTest < ActiveSupport::TestCase
     travel 2.seconds
     assert_equal true, @cache.write(1, "bbbb", expires_in: 1.second, unless_exist: true)
   end
+
+  def test_delete_multi_sends_each_key_to_its_shard_only
+    keys = 10.times.map { |i| "key#{i}" }
+    @cache.write_multi(keys.index_with("value"))
+
+    deleted_keys = 0
+    callback = ->(*, payload) { deleted_keys += payload[:binds].size if payload[:sql].start_with?("DELETE") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      @cache.delete_multi(keys)
+    end
+
+    assert_equal 10, deleted_keys
+  end
 end
 
 class SolidCacheFailsafeTest < ActiveSupport::TestCase
