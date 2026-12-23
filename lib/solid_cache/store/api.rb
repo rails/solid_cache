@@ -72,13 +72,13 @@ module SolidCache
           returning
         end
 
-        def read_serialized_entries(keys)
+        def read_multi_serialized_entries(keys, **)
           entry_read_multi(keys).reduce(&:merge!)
         end
 
         def read_multi_entries(names, **options)
           keys_and_names = names.index_by { |name| normalize_key(name, options) }
-          serialized_entries = read_serialized_entries(keys_and_names.keys)
+          serialized_entries = read_multi_serialized_entries(keys_and_names.keys, **options)
 
           keys_and_names.each_with_object({}) do |(key, name), results|
             serialized_entry = serialized_entries[key]
