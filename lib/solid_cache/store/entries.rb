@@ -70,7 +70,7 @@ module SolidCache
         end
 
         def entry_delete_multi(entries)
-          writing_keys(entries, failsafe: :delete_multi_entries, failsafe_returning: 0) do
+          writing_keys(entries, failsafe: :delete_multi_entries, failsafe_returning: 0) do |entries|
             Entry.delete_by_key(*entries)
           end
         end
