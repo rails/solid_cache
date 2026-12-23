@@ -79,8 +79,10 @@ module SolidCache
         def read_multi_entries(names, **options)
           keys_and_names = names.index_by { |name| normalize_key(name, options) }
           serialized_entries = read_multi_serialized_entries(keys_and_names.keys, **options)
+          results = {}
+          expired_keys = []
 
-          keys_and_names.each_with_object({}) do |(key, name), results|
+          keys_and_names.each do |key, name|
             serialized_entry = serialized_entries[key]
             entry = deserialize_entry(serialized_entry, **options)
 
@@ -89,7 +91,7 @@ module SolidCache
             version = normalize_version(name, options)
 
             if entry.expired?
-              delete_entry(key, **options)
+              expired_keys << key
             elsif !entry.mismatched?(version)
               if defined? ActiveSupport::Cache::DeserializationError
                 begin
@@ -101,6 +103,9 @@ module SolidCache
               end
             end
           end
+
+          delete_multi_entries(expired_keys, **options) if expired_keys.any?
+          results
         end
 
         def write_multi_entries(entries, expires_in: nil, **options)

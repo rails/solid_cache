@@ -66,6 +66,16 @@ class SolidCacheTest < ActiveSupport::TestCase
     assert_equal true, @cache.write(1, "bbbb", expires_in: 1.second, unless_exist: true)
   end
 
+  def test_read_multi_deletes_expired_entries_in_one_query
+    cache = lookup_store(default_database? ? {} : { shards: [ first_shard_key ] })
+    cache.write_multi({ "foo" => "bar", "baz" => "qux" }, expires_in: 1.second)
+    travel 2.seconds
+
+    assert_queries_match(/DELETE/, count: 1) do
+      assert_equal({}, cache.read_multi("foo", "baz"))
+    end
+  end
+
   def test_delete_multi_sends_each_key_to_its_shard_only
     keys = 10.times.map { |i| "key#{i}" }
     @cache.write_multi(keys.index_with("value"))
