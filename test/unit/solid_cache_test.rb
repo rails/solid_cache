@@ -81,8 +81,7 @@ class SolidCacheTest < ActiveSupport::TestCase
     @cache.write_multi(keys.index_with("value"))
 
     deleted_keys = 0
-    callback = ->(*, payload) { deleted_keys += payload[:binds].size if payload[:sql].start_with?("DELETE") }
-    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+    SolidCache::Entry.stub(:delete_by_key, ->(*keys) { deleted_keys += keys.size }) do
       @cache.delete_multi(keys)
     end
 
